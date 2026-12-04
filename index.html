@@ -341,7 +341,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 text-xs sm:text-sm">
       <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5">
         <!-- LG유플러스 공식인증대리점 공식 마크 (GitHub index.html 옆에 uplus-mark.jpg 업로드 시 자동 적용, 미업로드 시 공식 SVG 마크 표시) -->
-        <div class="shrink-0 w-24 h-24 rounded-full bg-white p-1 shadow-lg flex items-center justify-center overflow-hidden">
+        <div class="shrink-0 w-28 h-28 rounded-full bg-white p-0.5 shadow-lg flex items-center justify-center overflow-hidden">
           <img
             src="./uplus-mark.jpg"
             alt="LG유플러스 공식인증대리점 한빛컴퍼니 공식 마크"
@@ -355,24 +355,25 @@
                 <stop offset="50%" stop-color="#3E6E78" />
                 <stop offset="100%" stop-color="#65A132" />
               </linearGradient>
-              <path id="topArc" d="M 32,100 A 68,68 0 1,1 168,100" />
-              <path id="bottomArc" d="M 30,104 A 70,70 0 0,0 170,104" />
+              <!-- 링(반지름 68~94) 정중앙에 글씨가 놓이도록 상/하단 호 반지름 최적화 -->
+              <path id="topArc" d="M 24,100 A 76,76 0 1,1 176,100" />
+              <path id="bottomArc" d="M 14,100 A 86,86 0 0,0 186,100" />
             </defs>
-            <circle cx="100" cy="100" r="96" fill="#FFFFFF" />
-            <circle cx="100" cy="100" r="82" fill="none" stroke="url(#uplusRingGrad)" stroke-width="24" />
-            <text fill="#FFFFFF" font-size="13.5" font-weight="700" letter-spacing="1.8">
+            <circle cx="100" cy="100" r="98" fill="#FFFFFF" />
+            <circle cx="100" cy="100" r="81" fill="none" stroke="url(#uplusRingGrad)" stroke-width="26" />
+            <text fill="#FFFFFF" font-size="12.5" font-weight="700" letter-spacing="1.4">
               <textPath href="#topArc" startOffset="50%" text-anchor="middle">LG유플러스공식인증대리점</textPath>
             </text>
-            <text fill="#FFFFFF" font-size="15.5" font-weight="800" letter-spacing="5">
+            <text fill="#FFFFFF" font-size="15" font-weight="800" letter-spacing="5.5">
               <textPath href="#bottomArc" startOffset="50%" text-anchor="middle">한빛컴퍼니</textPath>
             </text>
             <!-- 중앙 LG U+ 심볼 -->
-            <circle cx="58" cy="100" r="15" fill="#C8004B" />
-            <circle cx="58" cy="100" r="11.5" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="58 14" stroke-dashoffset="-6" />
-            <circle cx="53.5" cy="95.5" r="1.8" fill="#FFFFFF" />
-            <path d="M58 93 V105 H64" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-            <text x="79" y="108" fill="#595959" font-family="Inter, sans-serif" font-size="27" font-weight="800" letter-spacing="-0.5">LG U</text>
-            <text x="142" y="99" fill="#595959" font-family="Inter, sans-serif" font-size="22" font-weight="800">+</text>
+            <circle cx="57" cy="100" r="14.5" fill="#C8004B" />
+            <circle cx="57" cy="100" r="11" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="56 14" stroke-dashoffset="-6" />
+            <circle cx="52.5" cy="95.5" r="1.7" fill="#FFFFFF" />
+            <path d="M57 93.5 V105 H63" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <text x="77" y="108" fill="#595959" font-family="Inter, sans-serif" font-size="26" font-weight="800" letter-spacing="-0.5">LG U</text>
+            <text x="139" y="99" fill="#595959" font-family="Inter, sans-serif" font-size="21" font-weight="800">+</text>
           </svg>
         </div>
 
@@ -734,7 +735,7 @@
       faqs: [
         {
           q: "신용보증기금 임직원 인증은 어떻게 진행되나요?",
-          a: "상담 신청 후 전담 매니저 안내에 따라 사원증(민감정보 가림 처리) 또는 사내 이메일 확인으로 간편하게 인증하실 수 있습니다."
+          a: "상담 신청 후 전담 매니저 안내에 따라 아래 서류를 제출해 주시면 간편하게 인증이 완료됩니다.\n• 임직원 서류: 건강보험 자격득실확인서 (정부24 발급)\n• 임직원 가족: 가족관계증명서"
         },
         {
           q: "임직원 본인이 아닌 가족 명의로도 특판 혜택을 받을 수 있나요?",
@@ -786,6 +787,10 @@
               }
               return p;
             });
+          }
+          // 기존 FAQ 1번 문구가 캐시되어 있을 경우 새 인증 서류 안내로 자동 갱신
+          if (Array.isArray(parsed.faqs) && parsed.faqs[0] && typeof parsed.faqs[0].a === "string" && parsed.faqs[0].a.includes("사원증")) {
+            parsed.faqs[0].a = DEFAULT_CONFIG.faqs[0].a;
           }
           return { ...DEFAULT_CONFIG, ...parsed };
         }
@@ -1131,9 +1136,7 @@
               <span class="font-bold text-sm sm:text-base text-slate-900"><span class="text-kodit-blue mr-2">Q.</span>${escapeHtml(item.q)}</span>
               <svg class="faq-icon w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
             </button>
-            <div class="faq-answer hidden px-5 pb-5 pt-1 text-sm text-slate-600 leading-relaxed border-t border-slate-100 bg-slate-50/50">
-              ${escapeHtml(item.a)}
-            </div>
+            <div class="faq-answer hidden px-5 pb-5 pt-2 text-sm text-slate-600 leading-relaxed border-t border-slate-100 bg-slate-50/50 whitespace-pre-line">${escapeHtml(item.a)}</div>
           </div>
         `
         )
