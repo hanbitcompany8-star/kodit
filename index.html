@@ -1470,7 +1470,36 @@
       // GitHub Pages 배포용 HTML 다운로드
       document.getElementById("download-html-btn").addEventListener("click", () => {
         try {
-          const docHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+          // 현재 화면(관리자 모달이 열려있는 상태)을 그대로 저장하지 않도록 DOM 복제 후 초기화
+          const clonedDoc = document.documentElement.cloneNode(true);
+
+          // 1. 모든 모달을 닫힘 상태(hidden)로 강제 초기화
+          ["admin-panel-modal", "admin-auth-modal", "info-modal"].forEach((modalId) => {
+            const el = clonedDoc.querySelector("#" + modalId);
+            if (el) {
+              el.classList.add("hidden");
+              el.classList.remove("flex");
+            }
+          });
+
+          // 2. 토스트 알림 및 개인정보가 포함될 수 있는 상담 내역 목록 DOM 비우기
+          const toastEl = clonedDoc.querySelector("#toast-container");
+          if (toastEl) toastEl.innerHTML = "";
+          const leadsEl = clonedDoc.querySelector("#admin-leads-list");
+          if (leadsEl) leadsEl.innerHTML = "";
+
+          // 3. 관리자 탭을 기본 탭(general) 상태로 초기화
+          clonedDoc.querySelectorAll(".admin-tab-content").forEach((c) => c.classList.add("hidden"));
+          const generalTab = clonedDoc.querySelector("#admin-tab-general");
+          if (generalTab) generalTab.classList.remove("hidden");
+          clonedDoc.querySelectorAll(".admin-tab-btn").forEach((b) => {
+            const isGeneral = b.getAttribute("data-admin-tab") === "general";
+            b.className = isGeneral
+              ? "admin-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-kodit-blue border-t border-x border-slate-200"
+              : "admin-tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold whitespace-nowrap text-slate-600 hover:text-slate-900";
+          });
+
+          const docHtml = "<!DOCTYPE html>\n" + clonedDoc.outerHTML;
           const configBlock =
             "/* __KODIT_CONFIG_START__ */\n    const DEFAULT_CONFIG = " +
             JSON.stringify(appConfig, null, 6) +
@@ -1786,6 +1815,15 @@
      * =========================================================================
      */
     window.addEventListener("DOMContentLoaded", () => {
+      // 페이지 첫 진입 시 관리자/알림 모달이 열려있지 않도록 안전하게 숨김 처리
+      ["admin-panel-modal", "admin-auth-modal", "info-modal"].forEach((modalId) => {
+        const el = document.getElementById(modalId);
+        if (el) {
+          el.classList.add("hidden");
+          el.classList.remove("flex");
+        }
+      });
+
       renderLandingPage();
       initConsultationForm();
       initAdminSystem();
