@@ -438,7 +438,7 @@
         <h3 class="text-lg font-extrabold text-slate-900">관리자 인증</h3>
         <button id="close-auth-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">✕</button>
       </div>
-      <p class="text-xs text-slate-500 mb-4">랜딩페이지 콘텐츠 및 신청 내역을 관리하려면 비밀번호를 입력하세요. (초기 비밀번호: <strong class="text-kodit-blue">1234</strong>)</p>
+      <p class="text-xs text-slate-500 mb-4">랜딩페이지 콘텐츠 및 신청 내역을 관리하려면 비밀번호를 입력하세요.</p>
       <form id="admin-auth-form" class="space-y-4">
         <input id="admin-pw-input" type="password" required placeholder="비밀번호 입력" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-kodit-blue focus:ring-2 focus:ring-kodit-blue/20 outline-none text-sm" />
         <p id="admin-pw-error" class="hidden text-xs font-semibold text-rose-600">비밀번호가 일치하지 않습니다.</p>
@@ -513,8 +513,21 @@
 
         <!-- [탭 2] 상품 관리 -->
         <div id="admin-tab-products" class="admin-tab-content hidden space-y-6">
-          <!-- 새 상품 추가 / 수정 폼 -->
-          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+          <!-- 등록 방식 전환 버튼 (단일 등록 / 여러 상품 한꺼번에 추가) -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200">
+              <button id="mode-single-btn" type="button" class="px-4 py-2 rounded-lg text-xs font-extrabold bg-white text-kodit-blue shadow-sm transition-all">
+                1개씩 상세 등록/수정
+              </button>
+              <button id="mode-bulk-btn" type="button" class="px-4 py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition-all">
+                + 여러 상품 한꺼번에 추가
+              </button>
+            </div>
+            <span class="text-[11px] text-slate-500">팁: 아래 목록에서 <strong>[복제]</strong> 버튼을 누르면 비슷한 모델을 빠르게 추가할 수 있습니다.</span>
+          </div>
+
+          <!-- [방식 1] 새 상품 추가 / 수정 폼 -->
+          <div id="single-product-panel" class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
             <div class="flex items-center justify-between">
               <h4 id="prod-form-title" class="text-sm font-extrabold text-slate-800">새 특판 상품 등록</h4>
               <button id="prod-form-reset" type="button" class="hidden text-xs font-bold text-slate-500 hover:text-slate-800 underline">수정 취소</button>
@@ -560,9 +573,38 @@
             </div>
           </div>
 
+          <!-- [방식 2] 여러 상품 한꺼번에 추가 패널 -->
+          <div id="bulk-product-panel" class="hidden p-5 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-sm font-extrabold text-kodit-navy">여러 상품 한꺼번에 추가</h4>
+                <p class="text-xs text-slate-600 mt-0.5">행을 원하는 만큼 추가한 뒤 상품명과 특판가를 입력하고 한 번에 등록하세요.</p>
+              </div>
+              <button id="bulk-add-row-btn" type="button" class="px-3.5 py-2 rounded-xl bg-white border border-kodit-blue text-kodit-blue hover:bg-kodit-light font-extrabold text-xs shadow-sm">
+                + 상품 입력칸 추가
+              </button>
+            </div>
+
+            <!-- 동적 입력 행 컨테이너 -->
+            <div id="bulk-rows-container" class="space-y-3"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-blue-200/70">
+              <button id="bulk-clear-rows-btn" type="button" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 font-bold text-xs">
+                입력칸 초기화
+              </button>
+              <button id="bulk-save-products-btn" type="button" class="px-6 py-2.5 rounded-xl bg-kodit-blue hover:bg-kodit-navy text-white font-extrabold text-xs sm:text-sm shadow-md">
+                작성한 상품 모두 추가하기
+              </button>
+            </div>
+          </div>
+
           <!-- 등록된 상품 목록 -->
           <div>
-            <h4 class="text-sm font-extrabold text-slate-800 mb-3">등록된 상품 목록</h4>
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="text-sm font-extrabold text-slate-800">
+                등록된 상품 목록 <span id="admin-prod-count" class="ml-1 px-2 py-0.5 rounded-full bg-kodit-light text-kodit-blue text-xs font-extrabold">0개</span>
+              </h4>
+            </div>
             <div id="admin-product-list" class="space-y-2.5"></div>
           </div>
         </div>
@@ -624,7 +666,7 @@
      */
     /* __KODIT_CONFIG_START__ */
     const DEFAULT_CONFIG = {
-      adminPassword: "1234",
+      adminPassword: "uplus123!",
       noticeText: "신용보증기금 임직원 및 직계가족(1명) 대상 2026년 유플러스 특별 프로모션이 진행 중입니다.",
       heroBadge: "KODIT 신용보증기금 임직원 복지 제휴 특판",
       heroTitle: "신용보증기금 임직원만을 위한\n프리미엄 특별 조건 기획전",
@@ -729,6 +771,10 @@
         const saved = localStorage.getItem(STORAGE_KEY_CONFIG);
         if (saved) {
           const parsed = JSON.parse(saved);
+          // 기존 초기 비밀번호(1234)가 남아있을 경우 새 비밀번호로 자동 전환
+          if (parsed.adminPassword === "1234") {
+            parsed.adminPassword = "uplus123!";
+          }
           return { ...DEFAULT_CONFIG, ...parsed };
         }
       } catch (err) {
@@ -1261,6 +1307,99 @@
 
       document.getElementById("prod-form-reset").addEventListener("click", resetProductForm);
 
+      // 단일 등록 <-> 여러 상품 일괄 추가 모드 전환
+      const modeSingleBtn = document.getElementById("mode-single-btn");
+      const modeBulkBtn = document.getElementById("mode-bulk-btn");
+      const singlePanel = document.getElementById("single-product-panel");
+      const bulkPanel = document.getElementById("bulk-product-panel");
+
+      function switchProductAddMode(mode) {
+        if (mode === "bulk") {
+          singlePanel.classList.add("hidden");
+          bulkPanel.classList.remove("hidden");
+          modeBulkBtn.className = "px-4 py-2 rounded-lg text-xs font-extrabold bg-white text-kodit-blue shadow-sm transition-all";
+          modeSingleBtn.className = "px-4 py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition-all";
+          if (document.getElementById("bulk-rows-container").children.length === 0) {
+            initBulkRows(3);
+          }
+        } else {
+          bulkPanel.classList.add("hidden");
+          singlePanel.classList.remove("hidden");
+          modeSingleBtn.className = "px-4 py-2 rounded-lg text-xs font-extrabold bg-white text-kodit-blue shadow-sm transition-all";
+          modeBulkBtn.className = "px-4 py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition-all";
+        }
+      }
+
+      modeSingleBtn.addEventListener("click", () => switchProductAddMode("single"));
+      modeBulkBtn.addEventListener("click", () => switchProductAddMode("bulk"));
+
+      // 여러 상품 일괄 추가: 행 추가 / 초기화 / 일괄 저장
+      document.getElementById("bulk-add-row-btn").addEventListener("click", () => {
+        appendBulkProductRow();
+      });
+
+      document.getElementById("bulk-clear-rows-btn").addEventListener("click", () => {
+        initBulkRows(3);
+        showToast("입력칸이 초기화되었습니다.");
+      });
+
+      document.getElementById("bulk-save-products-btn").addEventListener("click", () => {
+        const rows = document.querySelectorAll("#bulk-rows-container .bulk-prod-row");
+        const newProducts = [];
+        let invalidCount = 0;
+
+        rows.forEach((row, index) => {
+          const name = row.querySelector(".bulk-name").value.trim();
+          const category = row.querySelector(".bulk-category").value;
+          const origPrice = Number(row.querySelector(".bulk-orig").value) || 0;
+          const saleRaw = row.querySelector(".bulk-sale").value.trim();
+          const badge = row.querySelector(".bulk-badge").value.trim();
+          const image = row.querySelector(".bulk-image").value.trim();
+          const tagsRaw = row.querySelector(".bulk-tags").value.trim();
+
+          // 완전히 빈 행은 무시
+          if (!name && !saleRaw && !badge && !image && !tagsRaw) return;
+
+          const salePrice = Number(saleRaw);
+          if (!name || saleRaw === "" || isNaN(salePrice)) {
+            invalidCount++;
+            return;
+          }
+
+          newProducts.push({
+            id: "prod-" + Date.now() + "-" + index + "-" + Math.floor(Math.random() * 1000),
+            name,
+            category,
+            badge,
+            origPrice,
+            salePrice,
+            image,
+            tags: tagsRaw ? tagsRaw.split(",").map((s) => s.trim()).filter(Boolean) : [],
+            active: true
+          });
+        });
+
+        if (invalidCount > 0) {
+          showToast(`상품명 또는 특판가가 누락된 행이 ${invalidCount}개 있습니다. 확인해 주세요.`, "error");
+          return;
+        }
+
+        if (newProducts.length === 0) {
+          showToast("추가할 상품 정보를 1개 이상 입력해 주세요.", "error");
+          return;
+        }
+
+        appConfig.products.push(...newProducts);
+        saveConfig();
+        renderLandingPage();
+        renderAdminProducts();
+        initBulkRows(3);
+        showToast(`총 ${newProducts.length}개의 특판 상품이 한꺼번에 추가되었습니다!`);
+      });
+
+      // 전역에서 단일 모드로 전환할 수 있도록 참조 저장
+      window.__switchToSingleProductMode = () => switchProductAddMode("single");
+
       // 상담 내역 CSV 내보내기
       document.getElementById("export-csv-btn").addEventListener("click", () => {
         if (appLeads.length === 0) {
@@ -1393,10 +1532,71 @@
       document.getElementById("adm-hero-subtitle").value = appConfig.heroSubtitle || "";
       document.getElementById("adm-phone").value = appConfig.phone || "";
       document.getElementById("adm-kakao").value = appConfig.kakaoUrl || "";
-      document.getElementById("adm-password").value = appConfig.adminPassword || "1234";
+      document.getElementById("adm-password").value = appConfig.adminPassword || "uplus123!";
 
       renderAdminProducts();
       renderAdminLeads();
+    }
+
+    function initBulkRows(count = 3) {
+      const container = document.getElementById("bulk-rows-container");
+      if (!container) return;
+      container.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        appendBulkProductRow();
+      }
+    }
+
+    function appendBulkProductRow() {
+      const container = document.getElementById("bulk-rows-container");
+      if (!container) return;
+      const rowNum = container.children.length + 1;
+      const rowEl = document.createElement("div");
+      rowEl.className = "bulk-prod-row p-4 rounded-2xl bg-white border border-blue-100 shadow-sm space-y-2.5";
+      rowEl.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="bulk-row-label text-xs font-extrabold text-kodit-blue">추가 상품 #${rowNum}</span>
+          <button type="button" class="bulk-remove-row text-xs font-bold text-slate-400 hover:text-rose-600 px-2 py-0.5 rounded-lg hover:bg-rose-50">행 삭제 ✕</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-6 gap-2.5">
+          <div class="sm:col-span-2">
+            <input type="text" placeholder="상품명 * (예: 갤럭시 S26 256GB)" class="bulk-name w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+          </div>
+          <div>
+            <select class="bulk-category w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+              <option value="스마트폰">스마트폰</option>
+              <option value="인터넷티비">인터넷티비</option>
+              <option value="쓰던폰그대로 유심이동">쓰던폰그대로 유심이동</option>
+            </select>
+          </div>
+          <div>
+            <input type="number" placeholder="정상가(숫자)" class="bulk-orig w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+          </div>
+          <div>
+            <input type="number" placeholder="특판가 * (숫자)" class="bulk-sale w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+          </div>
+          <div>
+            <input type="text" placeholder="배지 (예: BEST)" class="bulk-badge w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+          </div>
+          <div class="sm:col-span-2">
+            <input type="text" placeholder="이미지 경로 (예: ./images/s26.jpg)" class="bulk-image w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+          </div>
+          <div class="sm:col-span-4">
+            <input type="text" placeholder="핵심 혜택 태그 (쉼표로 구분: 임직원 추가할인, 당일 무료배송)" class="bulk-tags w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+          </div>
+        </div>
+      `;
+
+      rowEl.querySelector(".bulk-remove-row").addEventListener("click", () => {
+        rowEl.remove();
+        // 행 번호 재정렬
+        container.querySelectorAll(".bulk-prod-row").forEach((el, idx) => {
+          const label = el.querySelector(".bulk-row-label");
+          if (label) label.textContent = `추가 상품 #${idx + 1}`;
+        });
+      });
+
+      container.appendChild(rowEl);
     }
 
     function resetProductForm() {
@@ -1414,6 +1614,10 @@
 
     function renderAdminProducts() {
       const container = document.getElementById("admin-product-list");
+      const countBadge = document.getElementById("admin-prod-count");
+      const total = (appConfig.products || []).length;
+      if (countBadge) countBadge.textContent = `${total}개`;
+
       if (!appConfig.products || appConfig.products.length === 0) {
         container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 bg-slate-50 rounded-2xl">등록된 상품이 없습니다.</div>`;
         return;
@@ -1421,7 +1625,7 @@
 
       container.innerHTML = appConfig.products
         .map(
-          (p) => `
+          (p, idx) => `
           <div class="p-4 rounded-2xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
@@ -1434,7 +1638,10 @@
                 ${p.image ? ` · 이미지: <span class="font-mono">${escapeHtml(p.image)}</span>` : ""}
               </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center flex-wrap gap-1.5 shrink-0">
+              <button type="button" data-action="up" data-id="${p.id}" ${idx === 0 ? "disabled" : ""} class="adm-prod-action px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-slate-700 text-xs font-bold" title="위로 이동">▲</button>
+              <button type="button" data-action="down" data-id="${p.id}" ${idx === total - 1 ? "disabled" : ""} class="adm-prod-action px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-slate-700 text-xs font-bold" title="아래로 이동">▼</button>
+              <button type="button" data-action="duplicate" data-id="${p.id}" class="adm-prod-action px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-kodit-blue text-xs font-bold">복제</button>
               <button type="button" data-action="toggle" data-id="${p.id}" class="adm-prod-action px-3 py-1.5 rounded-lg text-xs font-bold ${p.active === false ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}">${p.active === false ? "노출" : "숨김"}</button>
               <button type="button" data-action="edit" data-id="${p.id}" class="adm-prod-action px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">수정</button>
               <button type="button" data-action="delete" data-id="${p.id}" class="adm-prod-action px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">삭제</button>
@@ -1451,12 +1658,42 @@
           const idx = appConfig.products.findIndex((p) => p.id === id);
           if (idx === -1) return;
 
-          if (action === "toggle") {
+          if (action === "up" && idx > 0) {
+            const temp = appConfig.products[idx - 1];
+            appConfig.products[idx - 1] = appConfig.products[idx];
+            appConfig.products[idx] = temp;
+            saveConfig();
+            renderLandingPage();
+            renderAdminProducts();
+          } else if (action === "down" && idx < appConfig.products.length - 1) {
+            const temp = appConfig.products[idx + 1];
+            appConfig.products[idx + 1] = appConfig.products[idx];
+            appConfig.products[idx] = temp;
+            saveConfig();
+            renderLandingPage();
+            renderAdminProducts();
+          } else if (action === "duplicate") {
+            const orig = appConfig.products[idx];
+            const copy = {
+              ...orig,
+              id: "prod-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+              name: orig.name + " (복사본)",
+              tags: [...(orig.tags || [])]
+            };
+            appConfig.products.splice(idx + 1, 0, copy);
+            saveConfig();
+            renderLandingPage();
+            renderAdminProducts();
+            showToast("상품이 복제되었습니다. [수정] 버튼으로 세부 정보를 변경해 보세요.");
+          } else if (action === "toggle") {
             appConfig.products[idx].active = appConfig.products[idx].active === false;
             saveConfig();
             renderLandingPage();
             renderAdminProducts();
           } else if (action === "edit") {
+            if (typeof window.__switchToSingleProductMode === "function") {
+              window.__switchToSingleProductMode();
+            }
             const p = appConfig.products[idx];
             document.getElementById("p-edit-id").value = p.id;
             document.getElementById("p-name").value = p.name;
@@ -1468,6 +1705,7 @@
             document.getElementById("p-tags").value = (p.tags || []).join(", ");
             document.getElementById("prod-form-title").textContent = "상품 정보 수정 중";
             document.getElementById("prod-form-reset").classList.remove("hidden");
+            document.getElementById("single-product-panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
           } else if (action === "delete") {
             appConfig.products.splice(idx, 1);
             saveConfig();
